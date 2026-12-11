@@ -22,21 +22,32 @@ Pyramid only pays for that shape, and it pays in instalments.
   buying. Every order respects the harness cap of 1% of the real reserve, so position size
   grows with the curve itself; the target stake scales with equity. False starts cost little,
   runners get size.
-- **Bank, then ride.** Winners bank half at +100%, then trail the rest. Near graduation the
+- **Bank, then ride.** Winners bank 40% at +70%, then trail the rest. Near graduation the
   trailing stop widens so a completer can finish instead of being shaken out.
 - **Fast loser exits.** Stop-loss, flow-fade exit, creator-sell exit, whale-sell exit, and a
   time stop. A coin that burned the bot is benched before it can be re-entered.
 - **Rotation.** With all position slots full, a clearly stronger fresh surge evicts the
   weakest flat-or-down position — never a winner.
-- **Guardrails.** Tiny probe round trips keep the run above the 20-coin and fill minimums,
-  and an equity-drawdown brake halves stakes, then stops new entries, well before the 50%
-  drawdown ceiling. No fresh entries in the last stretch of the window.
+- **Guardrails.** Tiny probe round trips keep the run above the 20-coin and fill minimums.
+  An equity-drawdown brake halves stakes as drawdown deepens, stops new entries beyond
+  22%, and flattens every main position at 30% — well before the 50% drawdown ceiling —
+  because a fresh six-hour window offers no second chance to recover.
 
 The bot is a pure function of the batches it receives: no clock beyond batch block time, no
-randomness, no I/O — so the grader's two executions agree byte for byte. Parameters were
-chosen on the kit's dev window by preferring flat, robust regions of the sweep (good mean
-across failed-transaction draws, controlled drawdown, profit not carried by a single coin)
-over the single best dev cell, because the final window is unseen data.
+randomness, no I/O — so the grader's two executions agree byte for byte.
+
+## Tuning
+
+The final window is six hours of unseen data, while the kit's dev sample spans a day, so
+parameters were selected on four 6-hour sub-windows of the dev data rather than on the
+full-day score. The shipped set is the robust region of the sweep: positive in three of
+four sub-windows (means +15.8 / +0.1 / −1.8 / +4.5 SOL per window over four
+failed-transaction draws), maximum sub-window drawdown 26%, and profit that survives
+removing the single best trip. On the full dev window the official local grader scores
+**+26.94 SOL (return 2.69)**, 898 fills over 80 coins, max drawdown 19.8%, guardrails
+met, and the regrade reproduces byte for byte. Dev numbers are entry quality only — the
+final window is different data, and the drawdown brake exists precisely because one
+sub-window in four still lost money.
 
 ## Layout
 
